@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>MarketMinds AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+html {
+  font-size: 16px;
+  height: 100%;
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: inherit; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  background: #0D0F10;
+  color: #F0F2F4;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  overflow: hidden;
+}
+:root {
+  --bg:#0D0F10; --bg2:#141618; --bg3:#1C1F21; --bg4:#252829;
+  --border:#2A2D30; --border2:#383C40;
+  --text:#F0F2F4; --text2:#9BA3AB; --text3:#5C6470;
+  --accent:#A3E635; --accent2:#84CC16;
+  --adim:rgba(163,230,53,.13); --aglow:rgba(163,230,53,.30);
+  --red:#F87171; --amber:#FBBF24; --blue:#60A5FA; --purple:#A78BFA;
+  --sidebar:260px; --topbar:60px;
+  --r:8px; --rl:12px;
+}
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar);
+  min-width: var(--sidebar);
+  max-width: var(--sidebar);
+  height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+}
+.sb-logo {
+  padding: 20px 20px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--accent); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-icon svg { width: 20px; height: 20px; color: #0D0F10; }
+.logo-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 1.0625rem;
+  color: var(--text); letter-spacing: -.3px; line-height: 1.15;
+}
+.logo-name span {
+  display: block;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400; font-size: 0.6875rem;
+  color: var(--text3); letter-spacing: .7px;
+  text-transform: uppercase; margin-top: 2px;
+}
+.sb-ws {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sb-ws label {
+  display: block; font-size: 0.6875rem;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--text3); margin-bottom: 6px;
+}
+.sb-ws input {
+  width: 100%; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: var(--r);
+  padding: 8px 11px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+  outline: none; transition: border-color .2s;
+}
+.sb-ws input:focus { border-color: var(--accent); }
+.sb-nav { padding: 10px 10px; flex: 1; }
+.nav-label {
+  font-size: 0.6875rem; text-transform: uppercase;
+  letter-spacing: .9px; color: var(--text3);
+  padding: 10px 10px 5px;
+}
+.ni {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--r);
+  cursor: pointer; color: var(--text2);
+  font-size: 0.9375rem; font-weight: 400;
+  transition: background .15s, color .15s;
+  position: relative; user-select: none; white-space: nowrap;
+}
+.ni:hover { background: var(--bg3); color: var(--text); }
+.ni.active { background: var(--adim); color: var(--accent); font-weight: 500; }
+.ni.active::before {
+  content: ''; position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 3px; background: var(--accent); border-radius: 2px;
+}
+.ni svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nb {
+  margin-left: auto; background: var(--accent); color: #0D0F10;
+  font-size: 0.6875rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px;
+  min-width: 22px; text-align: center;
+}
+.sb-foot {
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  font-size: 0.8125rem; color: var(--text3);
+  display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); animation: blink 2s ease infinite; flex-shrink: 0;
+}
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+
+/* MAIN */
+.main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; min-width: 0; }
+.topbar {
+  height: var(--topbar); min-height: var(--topbar);
+  padding: 0 32px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg); flex-shrink: 0;
+}
+.tb-left h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.125rem; font-weight: 700; letter-spacing: -.4px; line-height: 1.2;
+}
+.tb-left p { font-size: 0.8125rem; color: var(--text3); margin-top: 1px; }
+.tb-right { display: flex; gap: 10px; align-items: center; }
+.pages { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.page { display: none; padding: 28px 32px; animation: fu .25s ease; }
+.page.active { display: block; }
+@keyframes fu { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9375rem; font-weight: 500;
+  cursor: pointer; border: none; transition: all .15s;
+  user-select: none; white-space: nowrap;
+}
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+.btn-p { background: var(--accent); color: #0D0F10; }
+.btn-p:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 16px var(--aglow); }
+.btn-p:active { transform: none; }
+.btn-s { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+.btn-s:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+/* CARD */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--rl); padding: 20px 24px; }
+.card-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: -.2px; }
+.card-sub { font-size: 0.8125rem; color: var(--text3); margin-top: 3px; }
+
+/* FORM */
+.fg { margin-bottom: 14px; }
+.fl { display: block; font-size: 0.8125rem; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+.fi, .fse, .fta {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 10px 13px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9375rem;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.fi:focus, .fse:focus, .fta:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--adim); }
+.fse { appearance: none; cursor: pointer; }
+.fta { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+/* GRIDS */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+/* STAT CARD */
+.sc {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rl); padding: 20px 22px;
+  transition: border-color .2s, transform .2s;
+}
+.sc:hover { border-color: var(--border2); transform: translateY(-1px); }
+.sc-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+.sc-icon svg { width: 17px; height: 17px; }
+.ic-g { background: rgba(163,230,53,.12); color: var(--accent); }
+.ic-b { background: rgba(96,165,250,.12); color: var(--blue); }
+.ic-a { background: rgba(251,191,36,.12); color: var(--amber); }
+.ic-p { background: rgba(167,139,250,.12); color: var(--purple); }
+.sc-val { font-family: 'Syne', sans-serif; font-size: 1.875rem; font-weight: 700; letter-spacing: -1px; line-height: 1; margin-bottom: 4px; }
+.sc-lbl { font-size: 0.875rem; color: var(--text3); }
+.sc-delta { font-size: 0.75rem; color: var(--accent); margin-top: 5px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.bh { background: rgba(248,113,113,.15); color: var(--red); }
+.bw { background: rgba(251,191,36,.15); color: var(--amber); }
+.bc { background: rgba(96,165,250,.15); color: var(--blue); }
+
+/* OUTPUT */
+.out {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 16px 18px; font-size: 0.9375rem; line-height: 1.75;
+  color: var(--text2); white-space: pre-wrap; overflow-y: auto;
+  font-family: 'DM Sans', sans-serif; min-height: 100px;
+}
+.out.empty { display: flex; align-items: center; justify-content: center; color: var(--text3); font-style: italic; min-height: 140px; }
+
+/* SPINNER */
+.sp { width: 16px; height: 16px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .65s linear infinite; flex-shrink: 0; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.loader { display: inline-flex; align-items: center; gap: 8px; color: var(--text3); font-size: 0.9375rem; }
+
+/* TABS */
+.tabs { display: flex; gap: 3px; background: var(--bg3); padding: 4px; border-radius: var(--r); width: fit-content; margin-bottom: 20px; }
+.tab { padding: 8px 18px; border-radius: 6px; font-size: 0.9375rem; font-weight: 500; cursor: pointer; color: var(--text3); transition: all .15s; user-select: none; }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+
+/* SECTION HEADER */
+.sh { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.st { font-family: 'Syne', sans-serif; font-size: 1.0625rem; font-weight: 700; letter-spacing: -.3px; }
+.ss { font-size: 0.875rem; color: var(--text3); margin-top: 3px; }
+
+/* INGEST STRIP */
+.ingest {
+  background: linear-gradient(135deg, rgba(163,230,53,.08), rgba(163,230,53,.02));
+  border: 1px solid rgba(163,230,53,.2);
+  border-radius: var(--rl); padding: 14px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 22px; flex-wrap: wrap;
+}
+.ingest > svg { width: 20px; height: 20px; color: var(--accent); flex-shrink: 0; }
+.ingest > p { font-size: 0.9375rem; color: var(--text2); }
+.ingest > p strong { color: var(--text); }
+.url-row { display: flex; gap: 9px; flex: 1; min-width: 280px; }
+.url-row input {
+  flex: 1; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 9px 13px; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9375rem;
+  outline: none; transition: border-color .2s;
+}
+.url-row input:focus { border-color: var(--accent); }
+
+/* UPLOAD ZONE */
+.uz {
+  border: 2px dashed var(--border2); border-radius: var(--rl);
+  padding: 36px 24px; text-align: center;
+  cursor: pointer; transition: all .2s; background: var(--bg3);
+}
+.uz:hover, .uz.over { border-color: var(--accent); background: var(--adim); }
+.uz svg { width: 36px; height: 36px; color: var(--text3); margin-bottom: 10px; }
+.uz:hover svg, .uz.over svg { color: var(--accent); }
+.uz p { color: var(--text3); font-size: 0.9375rem; }
+.uz p strong { color: var(--text2); }
+.uz input { display: none; }
+
+/* SWOT */
+.swot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.sw { border-radius: var(--r); padding: 14px 16px; font-size: 0.9375rem; line-height: 1.6; }
+.sw h4 { font-family: 'Syne', sans-serif; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+.sw-s { background: rgba(163,230,53,.07); border: 1px solid rgba(163,230,53,.18); } .sw-s h4 { color: var(--accent); }
+.sw-w { background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.15); } .sw-w h4 { color: var(--red); }
+.sw-o { background: rgba(96,165,250,.07); border: 1px solid rgba(96,165,250,.15); } .sw-o h4 { color: var(--blue); }
+.sw-t { background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.15); } .sw-t h4 { color: var(--amber); }
+
+/* TABLE */
+.tw { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+thead th { background: var(--bg3); padding: 11px 15px; text-align: left; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--text3); white-space: nowrap; border-bottom: 1px solid var(--border); }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg3); }
+tbody td { padding: 12px 15px; color: var(--text2); vertical-align: middle; }
+tbody td:first-child { color: var(--text); font-weight: 500; }
+
+/* PROGRESS */
+.pb { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; margin-right: 8px; }
+.pf { height: 100%; border-radius: 3px; background: var(--accent); transition: width .5s ease; }
+.pf.warm { background: var(--amber); }
+.pf.cold { background: var(--blue); }
+
+/* CHAT */
+.chat-msgs { min-height: 220px; max-height: 400px; overflow-y: auto; padding: 14px; background: var(--bg3); border-radius: var(--r); border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cb { max-width: 85%; padding: 10px 15px; border-radius: 10px; font-size: 0.9375rem; line-height: 1.65; }
+.cb.user { background: var(--adim); border: 1px solid rgba(163,230,53,.2); color: var(--text); align-self: flex-end; border-bottom-right-radius: 3px; }
+.cb.ai { background: var(--bg4); border: 1px solid var(--border); color: var(--text2); align-self: flex-start; border-bottom-left-radius: 3px; }
+.chat-in { display: flex; gap: 9px; }
+.chat-in input { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9375rem; outline: none; transition: border-color .2s; }
+.chat-in input:focus { border-color: var(--accent); }
+
+/* ACTIVITY */
+.act-item { display: flex; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.act-item:last-child { border-bottom: none; }
+.act-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 6px; }
+.act-txt { font-size: 0.9375rem; color: var(--text2); }
+.act-time { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+
+/* COPY BTN */
+.cp { background: var(--bg4); border: 1px solid var(--border); border-radius: 6px; padding: 4px 11px; font-size: 0.8125rem; color: var(--text3); cursor: pointer; transition: all .15s; }
+.cp:hover { color: var(--accent); border-color: var(--accent); }
+
+/* DIVIDER */
+.div { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 36px 16px; color: var(--text3); }
+.empty svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: .35; display: block; }
+.empty p { font-size: 0.9375rem; }
+
+/* TOAST */
+#toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r); padding: 11px 16px; font-size: 0.9375rem; color: var(--text); display: flex; align-items: center; gap: 9px; box-shadow: 0 6px 24px rgba(0,0,0,.5); animation: sli .22s ease; min-width: 260px; }
+.toast.ok { border-left: 3px solid var(--accent); }
+.toast.er { border-left: 3px solid var(--red); }
+.toast.in { border-left: 3px solid var(--blue); }
+@keyframes sli { from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)} }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+    </div>
+    <div class="logo-name">MarketMinds<span>AI Platform</span></div>
+  </div>
+  <div class="sb-ws">
+    <label>Workspace ID</label>
+    <input id="gUid" value="test_user_123" placeholder="user_id…"/>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-label">Overview</div>
+    <div class="ni active" onclick="nav('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-label" style="margin-top:10px">Campaigns</div>
+    <div class="ni" onclick="nav('campaigns',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/></svg>
+      Campaign Generator
+    </div>
+    <div class="ni" onclick="nav('market',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg>
+      Market Analysis
+    </div>
+    <div class="nav-label" style="margin-top:10px">Analytics</div>
+    <div class="ni" onclick="nav('leads',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+      Lead Scoring
+      <span class="nb" id="leadBadge">–</span>
+    </div>
+    <div class="ni" onclick="nav('insights',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+      SQL Insights
+    </div>
+  </nav>
+  <div class="sb-foot"><span class="dot"></span> API · localhost:8000</div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <h1 id="pTitle">Dashboard</h1>
+      <p id="pSub">Overview of your workspace activity</p>
+    </div>
+    <div class="tb-right">
+      <button class="btn btn-s" onclick="ping()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15"/></svg>
+        Check Backend
+      </button>
+    </div>
+  </div>
+
+  <div class="pages">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="ingest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <p><strong>Quick Ingest</strong> — crawl a product URL to build your knowledge base</p>
+        <div class="url-row">
+          <input id="dUrl" type="url" placeholder="https://yourproduct.com"/>
+          <button class="btn btn-p" onclick="doIngest('dUrl')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Ingest
+          </button>
+        </div>
+      </div>
+      <div class="g4" style="margin-bottom:22px">
+        <div class="sc"><div class="sc-icon ic-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 0 1 5.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 0 1 9.288 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></div><div class="sc-val" id="sTotalLeads">–</div><div class="sc-lbl">Total Leads</div><div class="sc-delta">scored &amp; ranked</div></div>
+        <div class="sc"><div class="sc-icon ic-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 7h8m0 0v8m0-8-8 8-4-4-6 6"/></svg></div><div class="sc-val" id="sHotLeads" style="color:var(--red)">–</div><div class="sc-lbl">Hot Leads</div><div class="sc-delta">conversion-ready</div></div>
+        <div class="sc"><div class="sc-icon ic-a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8"/></svg></div><div class="sc-val" id="sCampaigns" style="color:var(--amber)">0</div><div class="sc-lbl">Campaigns Run</div><div class="sc-delta">this session</div></div>
+        <div class="sc"><div class="sc-icon ic-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div><div class="sc-val" id="sQueries" style="color:var(--purple)">0</div><div class="sc-lbl">SQL Queries</div><div class="sc-delta">this session</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Recent Activity</div><div class="card-sub">Actions logged this session</div></div></div>
+          <div id="actFeed"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/></svg><p>No activity yet</p></div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div><div class="card-title">Quick Actions</div><div class="card-sub">Jump into any feature</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-s" style="justify-content:flex-start;width:100%" onclick="nav('campaigns',navel('campaigns'))">✉️ &nbsp; Generate Email Campaign</button>
+            <button class="btn btn-s" style="justify-content:flex-start;width:100%" onclick="nav('leads',navel('leads'))">🎯 &nbsp; Score Lead CSV</button>
+            <button class="btn btn-s" style="justify-content:flex-start;width:100%" onclick="nav('market',navel('market'))">📊 &nbsp; Run SWOT Analysis</button>
+            <button class="btn btn-s" style="justify-content:flex-start;width:100%" onclick="nav('insights',navel('insights'))">🔍 &nbsp; Ask a Business Question</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMPAIGNS -->
+    <div class="page" id="page-campaigns">
+      <div class="ingest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.828 10.172a4 4 0 0 0-5.656 0l-4 4a4 4 0 1 0 5.656 5.656l1.102-1.101m-.758-4.899a4 4 0 0 0 5.656 0l4-4a4 4 0 0 0-5.656-5.656l-1.1 1.1"/></svg>
+        <p><strong>Step 1</strong> — Ingest your product URL before generating campaigns</p>
+        <div class="url-row"><input id="cUrl" type="url" placeholder="https://yourproduct.com"/><button class="btn btn-p" onclick="doIngest('cUrl')">Ingest URL</button></div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="campTab('email',this)">✉️  Email Campaign</div>
+        <div class="tab" onclick="campTab('linkedin',this)">💼  LinkedIn Post</div>
+        <div class="tab" onclick="campTab('pitch',this)">🎯  Sales Pitch</div>
+      </div>
+      <div id="ct-email">
+        <div class="g2" style="align-items:start">
+          <div><div class="sh"><div><div class="st">Email Campaign</div><div class="ss">AIDA framework · grounded in your product data</div></div></div>
+            <div class="card">
+              <div class="fg"><label class="fl">Product / Feature</label><input class="fi" id="eProduct" placeholder="e.g. AI-powered lead scoring"/></div>
+              <div class="fg"><label class="fl">Target Audience</label><input class="fi" id="eAud" placeholder="e.g. Head of Marketing at mid-size SaaS"/></div>
+              <div class="fg"><label class="fl">Tone</label><select class="fse" id="eTone"><option>Professional B2B</option><option>Casual & Friendly</option><option>Urgency-driven</option><option>Thought Leadership</option></select></div>
+              <button class="btn btn-p" style="width:100%" id="bEmail" onclick="genCampaign('email')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Generate Email Campaign</button>
+            </div>
+          </div>
+          <div><div class="sh"><div><div class="st">Output</div></div><button class="cp" onclick="copyEl('oEmail')">Copy</button></div><div class="out empty" id="oEmail" style="max-height:420px">Awaiting generation…</div></div>
+        </div>
+      </div>
+      <div id="ct-linkedin" style="display:none">
+        <div class="g2" style="align-items:start">
+          <div><div class="sh"><div><div class="st">LinkedIn Post</div><div class="ss">Hook-driven · 3 hashtags · engagement-optimised</div></div></div>
+            <div class="card">
+              <div class="fg"><label class="fl">Topic / Product</label><input class="fi" id="liProduct" placeholder="e.g. AI campaign generator"/></div>
+              <div class="fg"><label class="fl">Post Style</label><select class="fse" id="liStyle"><option>Story-driven narrative</option><option>Data insight post</option><option>Product announcement</option><option>Thought leadership</option></select></div>
+              <button class="btn btn-p" style="width:100%" id="bLi" onclick="genCampaign('linkedin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Generate LinkedIn Post</button>
+            </div>
+          </div>
+          <div><div class="sh"><div><div class="st">Output</div></div><button class="cp" onclick="copyEl('oLi')">Copy</button></div><div class="out empty" id="oLi" style="max-height:420px">Awaiting generation…</div></div>
+        </div>
+      </div>
+      <div id="ct-pitch" style="display:none">
+        <div class="g2" style="align-items:start">
+          <div><div class="sh"><div><div class="st">Sales Pitch</div><div class="ss">Hyper-personalised · RAG-grounded</div></div></div>
+            <div class="card">
+              <div class="fg"><label class="fl">Product Name</label><input class="fi" id="pProduct" placeholder="e.g. MarketMinds AI Pro"/></div>
+              <div class="fg"><label class="fl">Prospect Bio</label><textarea class="fta" id="pBio" placeholder="e.g. Head of Digital Transformation at a mid-sized retailer. Struggling with high CAC." style="min-height:110px"></textarea></div>
+              <button class="btn btn-p" style="width:100%" id="bPitch" onclick="genCampaign('pitch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Generate Sales Pitch</button>
+            </div>
+          </div>
+          <div><div class="sh"><div><div class="st">Output</div></div><button class="cp" onclick="copyEl('oPitch')">Copy</button></div><div class="out empty" id="oPitch" style="max-height:420px">Awaiting generation…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKET -->
+    <div class="page" id="page-market">
+      <div class="sh"><div><div class="st">Market Analysis & SWOT</div><div class="ss">AI-powered competitive intelligence grounded in your product data</div></div></div>
+      <div class="g2" style="align-items:start;margin-bottom:20px">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">Analysis Parameters</div>
+          <div class="fg"><label class="fl">Product / Topic</label><input class="fi" id="mProduct" placeholder="e.g. iPhone 16 Pro competitive landscape"/></div>
+          <div class="fg"><label class="fl">Ingest URL (optional)</label><input class="fi" id="mUrl" type="url" placeholder="https://yourproduct.com"/></div>
+          <button class="btn btn-p" style="width:100%;margin-top:6px" id="bMarket" onclick="runMarket()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10"/></svg>Run SWOT Analysis</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">What you'll get</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px;align-items:flex-start"><div style="background:var(--adim);border-radius:7px;padding:7px;flex-shrink:0"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="width:15px;height:15px"><path d="M9 12l2 2 4-4"/></svg></div><div><div style="font-size:.9375rem;font-weight:500;color:var(--text)">Full SWOT Matrix</div><div style="font-size:.875rem;color:var(--text3)">Strengths, Weaknesses, Opportunities, Threats</div></div></div>
+            <div style="display:flex;gap:12px;align-items:flex-start"><div style="background:rgba(96,165,250,.1);border-radius:7px;padding:7px;flex-shrink:0"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" style="width:15px;height:15px"><path d="M13 7h8m0 0v8m0-8-8 8-4-4-6 6"/></svg></div><div><div style="font-size:.9375rem;font-weight:500;color:var(--text)">USP Identification</div><div style="font-size:.875rem;color:var(--text3)">Key differentiators from your product context</div></div></div>
+            <div style="display:flex;gap:12px;align-items:flex-start"><div style="background:rgba(251,191,36,.1);border-radius:7px;padding:7px;flex-shrink:0"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" style="width:15px;height:15px"><path d="M9.663 17h4.673M12 3v1"/></svg></div><div><div style="font-size:.9375rem;font-weight:500;color:var(--text)">Strategic Recommendation</div><div style="font-size:.875rem;color:var(--text3)">One executive-level actionable insight</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="mEmpty" class="out empty">Enter a product topic above and click Run SWOT Analysis.</div>
+      <div id="mCard" class="card" style="display:none">
+        <div class="card-hdr"><div class="card-title">Analysis Results</div><button class="cp" onclick="copyEl('mRaw')">Copy Report</button></div>
+        <div class="swot">
+          <div class="sw sw-s"><h4>Strengths</h4><div id="swS" style="font-size:.9375rem;color:var(--text2)">–</div></div>
+          <div class="sw sw-w"><h4>Weaknesses</h4><div id="swW" style="font-size:.9375rem;color:var(--text2)">–</div></div>
+          <div class="sw sw-o"><h4>Opportunities</h4><div id="swO" style="font-size:.9375rem;color:var(--text2)">–</div></div>
+          <div class="sw sw-t"><h4>Threats</h4><div id="swT" style="font-size:.9375rem;color:var(--text2)">–</div></div>
+        </div>
+        <div class="div"></div>
+        <div class="card-title" style="margin-bottom:10px">Full Report</div>
+        <div class="out" id="mRaw" style="max-height:380px"></div>
+      </div>
+    </div>
+
+    <!-- LEADS -->
+    <div class="page" id="page-leads">
+      <div class="sh"><div><div class="st">Lead Scoring Engine</div><div class="ss">Upload CSV → get AI-ranked leads with conversion propensity scores</div></div></div>
+      <div class="g2" style="align-items:start;margin-bottom:20px">
+        <div>
+          <div class="card-title" style="margin-bottom:12px">Upload Lead CSV</div>
+          <div class="uz" id="uz" onclick="document.getElementById('lFile').click()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 16a4 4 0 0 1-.88-7.903A5 5 0 1 1 15.9 6L16 6a5 5 0 0 1 1 9.9M15 13l-3-3m0 0-3 3m3-3v12"/></svg>
+            <p><strong>Click to upload</strong> or drag & drop</p>
+            <p style="font-size:.8125rem;margin-top:4px">CSV · columns: name, engagement_score, company_size_score</p>
+            <input type="file" id="lFile" accept=".csv" onchange="uploadLeads(event)"/>
+          </div>
+          <button class="btn btn-p" style="width:100%;margin-top:12px" id="bScore" onclick="fetchLeads()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Score Leads</button>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:12px">Scoring Summary</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="card" style="padding:16px 18px"><div class="sc-val" id="lsTotal">–</div><div class="sc-lbl">Total</div></div>
+            <div class="card" style="padding:16px 18px"><div class="sc-val" style="color:var(--red)" id="lsHot">–</div><div class="sc-lbl">🔥 Hot</div></div>
+            <div class="card" style="padding:16px 18px"><div class="sc-val" style="color:var(--amber)" id="lsWarm">–</div><div class="sc-lbl">🌡️ Warm</div></div>
+            <div class="card" style="padding:16px 18px"><div class="sc-val" style="color:var(--blue)" id="lsCold">–</div><div class="sc-lbl">❄️ Cold</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Ranked Leads</div>
+          <div style="display:flex;gap:9px">
+            <input class="fi" id="lSearch" placeholder="Search leads…" style="width:180px;padding:8px 12px" oninput="filterLeads()"/>
+            <select class="fse" id="lStatus" style="width:130px;padding:8px 12px" onchange="filterLeads()"><option value="">All Status</option><option value="Hot">🔥 Hot</option><option value="Warm">🌡️ Warm</option><option value="Cold">❄️ Cold</option></select>
+          </div>
+        </div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Name</th><th>Company</th><th>Engagement</th><th>Co. Size</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody id="lTbody"><tr><td colspan="7"><div class="empty" style="padding:24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 20h5v-2a3 3 0 0 0-5.356-1.857M17 20H7"/></svg><p>Upload a CSV and click Score Leads.</p></div></td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- SQL -->
+    <div class="page" id="page-insights">
+      <div class="sh"><div><div class="st">SQL Business Insights</div><div class="ss">Ask questions in plain English — AI writes and runs the SQL query</div></div></div>
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">AI Query Interface</div>
+          <div class="chat-msgs" id="chatMsgs"><div class="cb ai">👋 Hi! I can query your business database in plain English.<br>Try: <em>"Which product generated the most revenue?"</em></div></div>
+          <div class="chat-in">
+            <input id="sqlIn" placeholder="Ask a business question…" onkeydown="if(event.key==='Enter')sendSQL()"/>
+            <button class="btn btn-p" id="bSql" onclick="sendSQL()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">Example Queries</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-s" style="justify-content:flex-start;font-size:.9375rem" onclick="useQ('Which product generated the most revenue?')">💰 Which product had the most revenue?</button>
+              <button class="btn btn-s" style="justify-content:flex-start;font-size:.9375rem" onclick="useQ('Show me top 5 customers by order value')">👥 Top 5 customers by order value</button>
+              <button class="btn btn-s" style="justify-content:flex-start;font-size:.9375rem" onclick="useQ('What was total revenue this month?')">📅 Total revenue this month?</button>
+              <button class="btn btn-s" style="justify-content:flex-start;font-size:.9375rem" onclick="useQ('Which sales rep closed the most deals?')">🏆 Top performing sales rep?</button>
+              <button class="btn btn-s" style="justify-content:flex-start;font-size:.9375rem" onclick="useQ('What is the average deal size by industry?')">📊 Avg deal size by industry?</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px">Query History</div>
+            <div id="qHist"><div class="empty" style="padding:14px 0"><p>No queries yet.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API='http://127.0.0.1:8000';
+const S={campaigns:0,queries:0,leads:[],activity:[],qHistory:[]};
+const $=id=>document.getElementById(id);
+const uid=()=>$('gUid').value.trim()||'test_user_123';
+
+function toast(msg,type='in'){
+  const c=$('toast'),d=document.createElement('div');
+  d.className=`toast ${type}`;
+  d.innerHTML=`<span>${type==='ok'?'✅':type==='er'?'❌':'ℹ️'}</span><span>${msg}</span>`;
+  c.appendChild(d);setTimeout(()=>d.remove(),4000);
+}
+function busy(id,label){const b=$(id);if(!b)return;b.disabled=true;b.innerHTML=`<span class="sp"></span> ${label||'Processing…'}`;}
+function idle(id,html){const b=$(id);if(b){b.disabled=false;b.innerHTML=html;}}
+function addAct(txt){
+  S.activity.unshift({txt,t:new Date().toLocaleTimeString()});
+  $('actFeed').innerHTML=S.activity.slice(0,6).map(a=>`<div class="act-item"><div class="act-dot"></div><div><div class="act-txt">${a.txt}</div><div class="act-time">${a.t}</div></div></div>`).join('');
+}
+function copyEl(id){navigator.clipboard.writeText($(id).innerText||'').then(()=>toast('Copied!','ok'));}
+
+const META={
+  dashboard:['Dashboard','Overview of your workspace activity'],
+  campaigns:['Campaign Generator','Emails, LinkedIn posts & sales pitches'],
+  market:['Market Analysis','SWOT powered by your product data'],
+  leads:['Lead Scoring','AI-ranked leads with conversion propensity'],
+  insights:['SQL Business Insights','Natural language to SQL queries'],
+};
+function nav(pg,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  $('page-'+pg).classList.add('active');
+  if(el)el.classList.add('active');
+  const m=META[pg]||[];
+  $('pTitle').textContent=m[0]||pg;
+  $('pSub').textContent=m[1]||'';
+}
+function navel(pg){return document.querySelector(`.ni[onclick*="'${pg}'"]`);}
+
+function campTab(t,el){
+  ['email','linkedin','pitch'].forEach(x=>$('ct-'+x).style.display=x===t?'':'none');
+  document.querySelectorAll('#page-campaigns .tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function doIngest(inputId){
+  const url=$(inputId).value.trim();
+  if(!url){toast('Enter a URL first','er');return;}
+  toast('Crawling URL & building knowledge base…','in');
+  try{
+    const r=await fetch(`${API}/api/v1/onboard`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid(),url})});
+    const d=await r.json();
+    toast(d.detail||'Knowledge base ready!','ok');
+    addAct(`Ingested: ${url}`);
+  }catch(e){toast('Ingest failed — is backend running?','er');}
+}
+
+async function genCampaign(type){
+  let product,query,btnId,outId;
+  const ico=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`;
+  const labels={email:'Generate Email Campaign',linkedin:'Generate LinkedIn Post',pitch:'Generate Sales Pitch'};
+  if(type==='email'){product=$('eProduct').value.trim();const aud=$('eAud').value.trim(),tone=$('eTone').value;query=`Write a ${tone} AIDA cold email for "${product}". Target: ${aud}.`;btnId='bEmail';outId='oEmail';}
+  else if(type==='linkedin'){product=$('liProduct').value.trim();const style=$('liStyle').value;query=`Write a ${style} LinkedIn post about "${product}" with 3 hashtags.`;btnId='bLi';outId='oLi';}
+  else{product=$('pProduct').value.trim();const bio=$('pBio').value.trim();query=`Personalised pitch for "${product}". Prospect: ${bio}`;btnId='bPitch';outId='oPitch';}
+  if(!product){toast('Enter a product name','er');return;}
+  busy(btnId,'Generating…');
+  $(outId).classList.remove('empty');
+  $(outId).innerHTML='<span class="loader"><span class="sp"></span> Generating via RAG pipeline…</span>';
+  try{
+    const endpoint=type==='pitch'?'/api/v1/generate/pitch':'/api/v1/generate/campaign';
+    const body=type==='pitch'?{user_id:uid(),product_name:product,prospect_profile:$('pBio').value.trim()}:{user_id:uid(),product_name:query};
+    const r=await fetch(API+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    $(outId).textContent=d.result||'No output returned.';
+    S.campaigns++;$('sCampaigns').textContent=S.campaigns;
+    addAct(`${type} campaign: "${product}"`);toast('Campaign ready!','ok');
+  }catch(e){$(outId).textContent='❌ Backend not reachable. Run: uvicorn backend.app:app --reload';toast('Generation failed','er');}
+  idle(btnId,ico+' '+labels[type]);
+}
+
+async function runMarket(){
+  const product=$('mProduct').value.trim(),url=$('mUrl').value.trim();
+  if(!product){toast('Enter a product topic','er');return;}
+  const ico=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10"/></svg>`;
+  if(url){toast('Ingesting URL first…','in');try{await fetch(`${API}/api/v1/onboard`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid(),url})});}catch(e){}}
+  busy('bMarket','Analysing…');$('mEmpty').style.display='none';$('mCard').style.display='none';
+  try{
+    const r=await fetch(`${API}/api/v1/analyze/market`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid(),product_name:product})});
+    const d=await r.json();const txt=d.result||'';
+    $('mRaw').textContent=txt;parseSwot(txt);$('mCard').style.display='block';
+    addAct(`SWOT: "${product}"`);toast('Analysis complete!','ok');
+  }catch(e){$('mEmpty').style.display='flex';$('mEmpty').textContent='❌ Backend not reachable.';toast('Analysis failed','er');}
+  idle('bMarket',ico+' Run SWOT Analysis');
+}
+function parseSwot(txt){
+  const ex=kw=>{const m=txt.match(new RegExp(`\\*\\*${kw}\\*\\*[:\\s]*([^*\\n#]+)`,'i'));return m?m[1].trim().substring(0,300):'See full report below.';};
+  $('swS').textContent=ex('Strengths');$('swW').textContent=ex('Weaknesses');$('swO').textContent=ex('Opportunities');$('swT').textContent=ex('Threats');
+}
+
+async function uploadLeads(e){
+  const file=e.target.files[0];if(!file)return;
+  const fd=new FormData();fd.append('file',file);toast(`Uploading ${file.name}…`,'in');
+  try{await fetch(`${API}/api/v1/upload/leads/${uid()}`,{method:'POST',body:fd});toast('CSV uploaded! Click Score Leads.','ok');addAct(`Leads: ${file.name}`);$('uz').style.borderColor='var(--accent)';}
+  catch(e){toast('Upload failed','er');}
+}
+async function fetchLeads(){
+  const ico=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`;
+  busy('bScore','Scoring…');
+  try{
+    const r=await fetch(`${API}/api/v1/analyze/leads/${uid()}`);const d=await r.json();
+    if(d.data&&d.data.length){
+      S.leads=d.data;renderLeads(d.data);
+      const hot=d.data.filter(l=>l.status==='Hot').length,warm=d.data.filter(l=>l.status==='Warm').length,cold=d.data.filter(l=>l.status==='Cold').length;
+      $('lsTotal').textContent=d.data.length;$('lsHot').textContent=hot;$('lsWarm').textContent=warm;$('lsCold').textContent=cold;
+      $('sTotalLeads').textContent=d.data.length;$('sHotLeads').textContent=hot;$('leadBadge').textContent=d.data.length;
+      addAct(`Scored ${d.data.length} leads`);toast(`${d.data.length} leads scored!`,'ok');
+    }else{toast(d.message||'No leads found. Upload a CSV first.','er');}
+  }catch(e){toast('Scoring failed — check backend','er');}
+  idle('bScore',ico+' Score Leads');
+}
+function renderLeads(data){
+  const tb=$('lTbody');
+  if(!data.length){tb.innerHTML='<tr><td colspan="7"><div class="empty" style="padding:24px"><p>No leads to display.</p></div></td></tr>';return;}
+  tb.innerHTML=data.map((l,i)=>{
+    const sc=parseFloat(l.propensity_score||0).toFixed(1),pct=Math.min(100,parseFloat(sc)),st=l.status||'Cold';
+    const fc=st==='Hot'?'':st==='Warm'?'warm':'cold',bc=st==='Hot'?'bh':st==='Warm'?'bw':'bc',ic=st==='Hot'?'🔥':st==='Warm'?'🌡️':'❄️';
+    return `<tr><td style="color:var(--text3)">${i+1}</td><td>${l.name||'–'}</td><td>${l.company||l.name||'–'}</td><td>${l.engagement_score||'–'}</td><td>${l.company_size_score||'–'}</td><td><div class="pb"><div class="pf ${fc}" style="width:${pct}%"></div></div><span style="font-size:.875rem;font-weight:600">${sc}</span></td><td><span class="badge ${bc}">${ic} ${st}</span></td></tr>`;
+  }).join('');
+}
+function filterLeads(){
+  const s=$('lSearch').value.toLowerCase(),st=$('lStatus').value;
+  renderLeads(S.leads.filter(l=>{const ms=(l.name||'').toLowerCase().includes(s)||(l.company||'').toLowerCase().includes(s);return ms&&(!st||l.status===st);}));
+}
+
+let bCnt=0;
+function addBubble(txt,type,loading=false){
+  const msgs=$('chatMsgs'),id='b'+(++bCnt),d=document.createElement('div');
+  d.className=`cb ${type}`;d.id=id;
+  d.innerHTML=loading?'<span class="loader"><span class="sp"></span> Querying database…</span>':txt;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return id;
+}
+function rmBubble(id){const e=$(id);if(e)e.remove();}
+async function sendSQL(){
+  const q=$('sqlIn').value.trim();if(!q)return;
+  addBubble(q,'user');$('sqlIn').value='';
+  const lid=addBubble('','ai',true);
+  const ico=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>`;
+  busy('bSql','');
+  try{
+    const r=await fetch(`${API}/api/v1/insights/sql`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid(),query:q})});
+    const d=await r.json();rmBubble(lid);addBubble(d.answer||'No answer returned.','ai');
+    S.queries++;$('sQueries').textContent=S.queries;addAct(`SQL: "${q.substring(0,50)}"`);
+    S.qHistory.unshift(q);renderQHist();
+  }catch(e){rmBubble(lid);addBubble('❌ Backend not reachable.','ai');toast('Query failed','er');}
+  idle('bSql',ico);
+}
+function useQ(q){$('sqlIn').value=q;$('sqlIn').focus();}
+function renderQHist(){
+  const h=$('qHist');if(!S.qHistory.length)return;
+  h.innerHTML=S.qHistory.slice(0,5).map(q=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:.875rem;color:var(--text3);cursor:pointer" onclick="useQ('${q.replace(/'/g,"\\'")}')"> ${q}</div>`).join('');
+}
+
+const uz=$('uz');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('over')});
+uz.addEventListener('dragleave',()=>uz.classList.remove('over'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.name.endsWith('.csv')){uploadLeads({target:{files:[f]}});}else{toast('Drop a .csv file','er');}});
+
+async function ping(){
+  try{const r=await fetch(`${API}/health`);const d=await r.json();toast(d.status==='ok'?'Backend connected ✓':'Unexpected response','ok');}
+  catch(e){toast('Backend not reachable — run: uvicorn backend.app:app --reload','er');}
+}
+</script>
+</body>
+</html>

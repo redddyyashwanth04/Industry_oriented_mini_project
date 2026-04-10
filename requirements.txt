@@ -1,0 +1,31 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+python-dotenv==1.0.1
+pydantic==2.7.4
+
+# LangChain ecosystem
+langchain==0.3.0
+langchain-core==0.3.0
+langchain-community==0.3.0
+langchain-groq==0.2.0
+langchain-google-genai==2.0.0
+langchain-chroma==0.1.4
+langchain-text-splitters==0.3.0
+
+# Vector DB & Embeddings
+chromadb==0.5.5
+google-generativeai==0.8.0
+
+# Web crawling
+beautifulsoup4==4.12.3
+requests==2.32.3
+
+# Data & ML
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.5.1
+xgboost==2.1.1
+
+# SQL
+sqlalchemy==2.0.35

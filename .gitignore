@@ -1,0 +1,22 @@
+# --- Environment / Secrets ---
+# Crucial: Never commit your .env file as it contains API keys
+.env
+
+# --- Python / Virtual Environments ---
+# Excludes the venv folder and any Python cache files
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- IDE Settings ---
+# Excludes VS Code specific settings
+.vscode/
+
+# --- Data ---
+# If your 'data' folder contains large datasets or local DBs, ignore it
+# data/
+
+# --- OS Files ---
+.DS_Store
+Thumbs.db

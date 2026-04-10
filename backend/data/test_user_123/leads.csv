@@ -1,0 +1,7 @@
+name,company,engagement_score,company_size_score,industry
+Acme Corp,Acme Corp,95,88,SaaS
+Globex Corporation,Globex,82,75,Manufacturing
+Stark Industries,Stark Industries,92,85,Defense
+Wayne Enterprises,Wayne Enterprises,78,82,Technology
+Cyberdyne Systems,Cyberdyne,35,40,AI
+Massive Dynamic,Massive Dynamic,88,90,Science
